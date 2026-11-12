@@ -1,7 +1,6 @@
 import os
 import re
 import pytest
-import re
 import shutil
 import subprocess
 import tempfile
@@ -154,7 +153,7 @@ class TestFastReboot:
         assert res.returncode == 0
 
     def test_backup_database_keeps_fdb_sync_table(self):
-        # fpmsyncd keeps the MAC replay generation in FDB_SYNC_TABLE across the reboot.
+        # fpmsyncd keeps the MAC replay generation in STATE_DB FDB_SYNC across the reboot.
         test_path = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(test_path, '..', 'scripts', 'fast-reboot')) as f:
             script = f.read()
@@ -162,7 +161,7 @@ class TestFastReboot:
         backup = backup[:backup.index('\n}\n')]
         kept = re.findall(r"not string\.match\(k, '([A-Z_]+)\|'\)", backup)
         assert 'FDB_TABLE' in kept
-        assert 'FDB_SYNC_TABLE' in kept
+        assert 'FDB_SYNC' in kept
 
     def test_cpa_tunnel_check_uses_uds_and_continues_without_vxlan(self, tmp_path):
         result, commands = run_cpa_tunnel_check(
